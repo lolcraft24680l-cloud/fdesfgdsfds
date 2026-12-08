@@ -1,6 +1,7 @@
 import XCTest
 @testable import Lumio
 
+@MainActor
 final class MathExpressionTests: XCTestCase {
     func testPolynomial() {
         let f = MathExpression("x^2 - 4")
@@ -20,6 +21,7 @@ final class MathExpressionTests: XCTestCase {
     }
 }
 
+@MainActor
 final class LearningEngineTests: XCTestCase {
     func testSM2IntervalsGrow() {
         let t = Topic(title: "Mitose", subjectID: nil, documentIDs: [], summary: "")
@@ -47,6 +49,7 @@ final class LearningEngineTests: XCTestCase {
     }
 }
 
+@MainActor
 final class QuizLogicTests: XCTestCase {
     func testFuzzyMatching() {
         XCTAssertTrue(QuizSession.fuzzyEqual("Metaphase", "metaphase"))
@@ -73,6 +76,7 @@ final class QuizLogicTests: XCTestCase {
     }
 }
 
+@MainActor
 final class RetrieverTests: XCTestCase {
     func testKeywordSearchFindsRightChunk() {
         let id = UUID()
@@ -94,17 +98,17 @@ final class RetrieverTests: XCTestCase {
     }
 
     func testCalculator() {
-        XCTAssertEqual(Calc.evaluate("2+3×4"), 14)
-        XCTAssertEqual(Calc.evaluate("(2+3)×4"), 20)
-        XCTAssertEqual(Calc.evaluate("1000×3,5%"), 35)
-        XCTAssertEqual(Calc.evaluate("2^3"), 8)
+        XCTAssertEqual(Calc.evaluate("2+3×4") ?? 0, 14, accuracy: 1e-9)
+        XCTAssertEqual(Calc.evaluate("(2+3)×4") ?? 0, 20, accuracy: 1e-9)
+        XCTAssertEqual(Calc.evaluate("1000×3,5%") ?? 0, 35, accuracy: 1e-9)
+        XCTAssertEqual(Calc.evaluate("2^3") ?? 0, 8, accuracy: 1e-9)
         XCTAssertNil(Calc.evaluate("5÷0"))
         XCTAssertNil(Calc.evaluate("3+"))
     }
 
-    @MainActor func testNumberAnswers() {
-        XCTAssertEqual(QuizSession.number(in: "1.234,50 €"), 1234.5)
-        XCTAssertEqual(QuizSession.number(in: "Die Zinsen betragen 87,5 €"), 87.5)
+    func testNumberAnswers() {
+        XCTAssertEqual(QuizSession.number(in: "1.234,50 €") ?? 0, 1234.5, accuracy: 1e-9)
+        XCTAssertEqual(QuizSession.number(in: "Die Zinsen betragen 87,5 €") ?? 0, 87.5, accuracy: 1e-9)
         XCTAssertTrue(QuizSession.fuzzyEqual("125 €", "125,00 Euro"))
     }
 
